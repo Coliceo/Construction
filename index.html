@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&amp;display=swap">
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
 
     <!-- Local business info for search engines -->
     <script type="application/ld+json">
@@ -164,12 +164,18 @@
                 <div class="about-text">
                     <h2>Integrity, honesty and professionalism in every project</h2>
                     <p class="lead">Nila-Structures is a Waterbury construction company with a background in civil engineering. We care about good workmanship, finishing on time and staying within your budget.</p>
-                </div>
                 <dl class="facts">
                     <div><dt>Over 20 years of combined experience</dt><dd>In civil engineering and construction.</dd></div>
                     <div><dt>Homes and businesses</dt><dd>From a single driveway to a full design-build.</dd></div>
                     <div><dt>Local to Waterbury</dt><dd>Serving the city and the surrounding area.</dd></div>
                 </dl>
+                </div>
+                <figure class="job-video">
+                    <video id="job-video" controls muted loop playsinline preload="none" poster="Images/loading-stone-poster.jpg" width="478" height="598" aria-label="Skid steer driving into a pile of stone and lifting a full bucket">
+                        <source src="Videos/loading-stone.mp4" type="video/mp4">
+                    </video>
+                    <figcaption>Loading stone on the job</figcaption>
+                </figure>
             </div>
         </section>
 
@@ -233,6 +239,19 @@
                 stepButtons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); });
             });
         });
+
+        // Job video: play silently while on screen, unless the visitor prefers less motion or paused it
+        const video = document.getElementById('job-video');
+        if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            let onScreen = false, pausedByVisitor = false;
+            video.addEventListener('pause', function () { if (onScreen) pausedByVisitor = true; });
+            video.addEventListener('play', function () { pausedByVisitor = false; });
+            new IntersectionObserver(function (entries) {
+                onScreen = entries[entries.length - 1].isIntersecting;
+                if (!onScreen) video.pause();
+                else if (!pausedByVisitor) video.play().catch(function () {});
+            }, { threshold: 0.4 }).observe(video);
+        }
 
         // Quote form: send without leaving the page
         const form = document.getElementById('quote-form');
